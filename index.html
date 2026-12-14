@@ -1,0 +1,311 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ASIM BOOK PREMIUM</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial;background:#f1f5f9;color:#172033}
+header{background:#101d35;color:white;padding:22px 18px}
+header h1{margin:0;font-size:26px;letter-spacing:2px}
+header p{color:#a9bdd8;margin:7px 0 0}
+.container{padding:15px;max-width:1000px;margin:auto}
+.login{position:fixed;inset:0;background:#101d35;z-index:10;display:flex;align-items:center;justify-content:center;padding:20px}
+.loginbox{background:white;border-radius:20px;padding:25px;width:100%;max-width:350px;text-align:center}
+input,select,button{font:inherit}
+input,select{width:100%;padding:13px;margin:7px 0;border:1px solid #d5deeb;border-radius:9px;background:white}
+button{border:0;border-radius:9px;padding:12px 15px;background:#1769dc;color:white;cursor:pointer;margin:3px}
+button:active{opacity:.7}
+.green{background:#0c9b70}
+.red{background:#dc4141}
+.dark{background:#24334d}
+.cards{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin:15px 0}
+.card{background:white;padding:17px;border-radius:14px;box-shadow:0 3px 12px #162b4510}
+.card small{color:#718096}
+.card h2{margin:9px 0 0;font-size:22px}
+nav{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:15px 0}
+nav button{background:#e0e9f6;color:#1b3559;font-size:13px;padding:12px 4px}
+nav button.active{background:#1769dc;color:white}
+.section{display:none;background:white;padding:17px;border-radius:14px;margin-bottom:15px}
+.section.active{display:block}
+h3{margin-top:5px}
+table{width:100%;border-collapse:collapse;margin-top:12px;font-size:13px}
+th,td{padding:10px 6px;border-bottom:1px solid #e5eaf0;text-align:left}
+th{background:#eef3fa}
+.tablewrap{overflow-x:auto}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.note{color:#718096;font-size:12px}
+</style>
+</head>
+<body>
+
+<div class="login" id="login">
+ <div class="loginbox">
+  <h1>📘 ASIM BOOK</h1>
+  <p>Premium Business Management</p>
+  <input id="pass" type="password" placeholder="Enter password">
+  <button style="width:100%" onclick="unlock()">LOGIN</button>
+  <p id="error" style="color:red"></p>
+  <small>Default password: 1234</small>
+ </div>
+</div>
+
+<header>
+ <h1>📘 ASIM BOOK</h1>
+ <p>Premium Business Management System</p>
+</header>
+
+<div class="container">
+ <div class="cards">
+  <div class="card"><small>💰 Total Income</small><h2 id="income">Rs. 0</h2></div>
+  <div class="card"><small>💸 Total Expenses</small><h2 id="expenses">Rs. 0</h2></div>
+  <div class="card"><small>📈 Net Profit</small><h2 id="profit">Rs. 0</h2></div>
+  <div class="card"><small>👥 Customers</small><h2 id="customerCount">0</h2></div>
+  <div class="card"><small>📒 Total Udhaar</small><h2 id="debt">Rs. 0</h2></div>
+  <div class="card"><small>📦 Stock Items</small><h2 id="stockCount">0</h2></div>
+ </div>
+
+ <nav>
+  <button class="active" onclick="show('dashboard',this)">🏠 Home</button>
+  <button onclick="show('customers',this)">👥 Customers</button>
+  <button onclick="show('transactions',this)">💵 Hisab</button>
+  <button onclick="show('stock',this)">📦 Stock</button>
+  <button onclick="show('reports',this)">📊 Reports</button>
+  <button onclick="show('settings',this)">⚙️ Settings</button>
+ </nav>
+
+ <div class="section active" id="dashboard">
+  <h3>Welcome to ASIM BOOK</h3>
+  <p>Your business, your accounts, all in one place.</p>
+  <h3>Recent Transactions</h3>
+  <div class="tablewrap"><table><thead><tr><th>Details</th><th>Type</th><th>Amount</th></tr></thead><tbody id="recent"></tbody></table></div>
+ </div>
+
+ <div class="section" id="customers">
+  <h3>👥 Customer Management</h3>
+  <input id="cname" placeholder="Customer name">
+  <input id="phone" placeholder="Phone number">
+  <input id="cdebt" type="number" placeholder="Opening udhaar (Rs.)">
+  <button onclick="addCustomer()">+ Add Customer</button>
+  <div class="tablewrap"><table><thead><tr><th>Name</th><th>Phone</th><th>Udhaar</th><th>Action</th></tr></thead><tbody id="customerList"></tbody></table></div>
+ </div>
+
+ <div class="section" id="transactions">
+  <h3>💵 Add Business Hisab</h3>
+  <select id="type">
+   <option value="income">Income / Aamdani</option>
+   <option value="expense">Expense / Kharcha</option>
+   <option value="debt">Udhaar Given</option>
+   <option value="recovery">Udhaar Received</option>
+  </select>
+  <input id="details" placeholder="Details / Customer name">
+  <input id="amount" type="number" min="1" placeholder="Amount (Rs.)">
+  <button onclick="addTransaction()">+ Save Hisab</button>
+  <h3>All Transactions</h3>
+  <div class="tablewrap"><table><thead><tr><th>Date</th><th>Details</th><th>Type</th><th>Amount</th><th></th></tr></thead><tbody id="transactionList"></tbody></table></div>
+ </div>
+
+ <div class="section" id="stock">
+  <h3>📦 Stock Management</h3>
+  <input id="pname" placeholder="Product name">
+  <div class="row">
+   <input id="qty" type="number" min="0" placeholder="Quantity">
+   <input id="price" type="number" min="0" placeholder="Price">
+  </div>
+  <button onclick="addProduct()">+ Add Product</button>
+  <div class="tablewrap"><table><thead><tr><th>Product</th><th>Qty</th><th>Price</th><th></th></tr></thead><tbody id="stockList"></tbody></table></div>
+ </div>
+
+ <div class="section" id="reports">
+  <h3>📊 Business Reports</h3>
+  <div class="card"><small>Total Income</small><h2 id="rIncome">Rs. 0</h2></div>
+  <div class="card"><small>Total Expenses</small><h2 id="rExpense">Rs. 0</h2></div>
+  <div class="card"><small>Profit / Loss</small><h2 id="rProfit">Rs. 0</h2></div>
+  <button onclick="window.print()">🖨️ Print Report</button>
+  <button class="green" onclick="exportData()">⬇️ Download Backup</button>
+ </div>
+
+ <div class="section" id="settings">
+  <h3>⚙️ App Settings</h3>
+  <p>Change your login password.</p>
+  <input id="oldPass" type="password" placeholder="Current password">
+  <input id="newPass" type="password" placeholder="New password">
+  <button onclick="changePassword()">Change Password</button>
+  <hr>
+  <h3>Data Backup</h3>
+  <button class="green" onclick="exportData()">Download Backup</button>
+  <input type="file" id="backupFile" accept=".json" onchange="importData(event)">
+  <button class="red" onclick="logout()">Logout</button>
+  <p class="note">Your data is saved in this browser on this device. Keep backups safe.</p>
+ </div>
+</div>
+
+<script>
+const get=(k,d)=>JSON.parse(localStorage.getItem(k)||JSON.stringify(d));
+let customers=get('ab_customers',[]);
+let transactions=get('ab_transactions',[]);
+let products=get('ab_products',[]);
+let password=localStorage.getItem('ab_password')||'1234';
+
+function save(){
+ localStorage.setItem('ab_customers',JSON.stringify(customers));
+ localStorage.setItem('ab_transactions',JSON.stringify(transactions));
+ localStorage.setItem('ab_products',JSON.stringify(products));
+ refresh();
+}
+function money(n){return 'Rs. '+Number(n||0).toLocaleString('en-PK')}
+function unlock(){
+ if(document.getElementById('pass').value===password){
+ document.getElementById('login').style.display='none';
+ refresh();
+ }else document.getElementById('error').textContent='Incorrect password!';
+}
+document.getElementById('pass').addEventListener('keydown',e=>{if(e.key==='Enter')unlock()});
+
+function show(id,btn){
+ document.querySelectorAll('.section').forEach(x=>x.classList.remove('active'));
+ document.getElementById(id).classList.add('active');
+ document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));
+ btn.classList.add('active');
+ refresh();
+}
+function addCustomer(){
+ let name=document.getElementById('cname').value.trim();
+ let phone=document.getElementById('phone').value.trim();
+ let debt=Number(document.getElementById('cdebt').value)||0;
+ if(!name)return alert('Enter customer name');
+ customers.push({id:Date.now(),name,phone,debt});
+ document.getElementById('cname').value='';
+ document.getElementById('phone').value='';
+ document.getElementById('cdebt').value='';
+ save();
+}
+function deleteCustomer(id){
+ if(confirm('Delete customer?')){
+ customers=customers.filter(x=>x.id!==id);save();
+ }
+}
+function addTransaction(){
+ let type=document.getElementById('type').value;
+ let details=document.getElementById('details').value.trim();
+ let amount=Number(document.getElementById('amount').value);
+ if(!details||amount<=0)return alert('Enter valid details and amount');
+ let t={id:Date.now(),type,details,amount,date:new Date().toLocaleDateString()};
+ transactions.unshift(t);
+ let customer=customers.find(c=>c.name.toLowerCase()===details.toLowerCase());
+ if(customer){
+ if(type==='debt')customer.debt+=amount;
+ if(type==='recovery')customer.debt=Math.max(0,customer.debt-amount);
+ }
+ document.getElementById('details').value='';
+ document.getElementById('amount').value='';
+ save();
+}
+function deleteTransaction(id){
+ if(confirm('Delete this transaction?')){
+ let t=transactions.find(x=>x.id===id);
+ if(t){
+ let c=customers.find(x=>x.name.toLowerCase()===t.details.toLowerCase());
+ if(c){
+ if(t.type==='debt')c.debt=Math.max(0,c.debt-t.amount);
+ if(t.type==='recovery')c.debt+=t.amount;
+ }
+ }
+ transactions=transactions.filter(x=>x.id!==id);
+ save();
+ }
+}
+function addProduct(){
+ let name=document.getElementById('pname').value.trim();
+ let qty=Number(document.getElementById('qty').value);
+ let price=Number(document.getElementById('price').value);
+ if(!name||qty<0||price<0)return alert('Enter valid product information');
+ products.push({id:Date.now(),name,qty,price});
+ document.getElementById('pname').value='';
+ document.getElementById('qty').value='';
+ document.getElementById('price').value='';
+ save();
+}
+function deleteProduct(id){
+ if(confirm('Delete product?')){
+ products=products.filter(x=>x.id!==id);save();
+ }
+}
+function refresh(){
+ let inc=transactions.filter(x=>x.type==='income').reduce((s,x)=>s+x.amount,0);
+ let exp=transactions.filter(x=>x.type==='expense').reduce((s,x)=>s+x.amount,0);
+ let debt=customers.reduce((s,x)=>s+x.debt,0);
+ document.getElementById('income').textContent=money(inc);
+ document.getElementById('expenses').textContent=money(exp);
+ document.getElementById('profit').textContent=money(inc-exp);
+ document.getElementById('customerCount').textContent=customers.length;
+ document.getElementById('debt').textContent=money(debt);
+ document.getElementById('stockCount').textContent=products.length;
+ document.getElementById('rIncome').textContent=money(inc);
+ document.getElementById('rExpense').textContent=money(exp);
+ document.getElementById('rProfit').textContent=money(inc-exp);
+
+ document.getElementById('customerList').innerHTML=customers.map(c=>
+ `<tr><td>${esc(c.name)}</td><td>${esc(c.phone)}</td><td>${money(c.debt)}</td><td><button class="red" onclick="deleteCustomer(${c.id})">Delete</button></td></tr>`
+ ).join('');
+
+ let names={income:'Income',expense:'Expense',debt:'Udhaar',recovery:'Recovery'};
+ document.getElementById('transactionList').innerHTML=transactions.map(t=>
+ `<tr><td>${esc(t.date)}</td><td>${esc(t.details)}</td><td>${names[t.type]}</td><td>${money(t.amount)}</td><td><button class="red" onclick="deleteTransaction(${t.id})">X</button></td></tr>`
+ ).join('');
+
+ document.getElementById('stockList').innerHTML=products.map(p=>
+ `<tr><td>${esc(p.name)}</td><td>${p.qty}</td><td>${money(p.price)}</td><td><button class="red" onclick="deleteProduct(${p.id})">X</button></td></tr>`
+ ).join('');
+
+ document.getElementById('recent').innerHTML=transactions.slice(0,8).map(t=>
+ `<tr><td>${esc(t.details)}</td><td>${names[t.type]}</td><td>${money(t.amount)}</td></tr>`
+ ).join('');
+}
+function esc(s){
+ return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+function changePassword(){
+ let old=document.getElementById('oldPass').value;
+ let next=document.getElementById('newPass').value;
+ if(old!==password)return alert('Wrong current password');
+ if(next.length<4)return alert('Password must have at least 4 characters');
+ password=next;
+ localStorage.setItem('ab_password',password);
+ alert('Password changed successfully');
+ document.getElementById('oldPass').value='';
+ document.getElementById('newPass').value='';
+}
+function exportData(){
+ let data={customers,transactions,products};
+ let blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
+ let a=document.createElement('a');
+ a.href=URL.createObjectURL(blob);
+ a.download='asim-book-backup.json';
+ a.click();
+ URL.revokeObjectURL(a.href);
+}
+function importData(e){
+ let file=e.target.files[0];
+ if(!file)return;
+ let reader=new FileReader();
+ reader.onload=()=>{
+ try{
+ let d=JSON.parse(reader.result);
+ if(!Array.isArray(d.customers)||!Array.isArray(d.transactions)||!Array.isArray(d.products))throw Error();
+ customers=d.customers;transactions=d.transactions;products=d.products;
+ save();alert('Backup restored!');
+ }catch(err){alert('Invalid backup file');}
+ };
+ reader.readAsText(file);
+}
+function logout(){
+ document.getElementById('login').style.display='flex';
+ document.getElementById('pass').value='';
+}
+refresh();
+</script>
+</body>
+</html>
